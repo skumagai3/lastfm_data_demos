@@ -40,7 +40,7 @@ One of my favorite ways to find new music is to pick a random number between 1 a
 
 ## What I found
 
-From my own scrobbles, so yours will differ, and they mostly cover songs from my library (see the notes below). My listening is close to the global baseline: 55.8% of my plays are artists with 1M to 5M listeners, against 54.5% for the chart, and my typical artist is a little more popular than the chart's median (about 2.4M listeners against 1.86M). Next to the chart I play more of the very biggest artists (21.2% above 5M listeners, against 14.5%) and fewer in the middle (12.6% between 250k and 1M, against 25.5%).
+From my own scrobbles, so yours will differ, and they mostly cover songs from my library (see the notes below). My listening is close to the global baseline: 55.8% of my plays are artists with 1M to 5M listeners, against 54.5% for the chart, and my typical artist is a little more popular than the chart's median (about 2.4M listeners against 1.86M). Next to the chart I play more of the very biggest artists (21.1% above 5M listeners, against 14.5%) and fewer in the middle (12.7% between 250k and 1M, against 25.5%).
 
 ## What's in here
 
