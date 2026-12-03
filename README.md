@@ -91,6 +91,7 @@ jupyter lab
 
 ## Notes on the data
 
+- **Last.fm now requires Pro for scrobble history.** Since a Last.fm API change on December 1, 2026, `user.getRecentTracks` returns error 33 ("Pro Required") unless the account that owns the API key has an active Pro subscription, so the scrobble pull in `00_ingest.ipynb` fails without Pro. My history up to November 30, 2026 was pulled before the change and is saved in `scrobbles.parquet`, and every notebook after `00_ingest.ipynb` still runs from the saved files.
 - **Scrobbles mostly cover my library.** The app I usually scrobble with only logs songs from my own library, so anything I listened to outside it was never scrobbled. Sometimes I use a scrobbler called Neptunes, which does pick up music that isn't in my library, so some of that listening is here, but not all of it. A lot of my listening isn't in this data, and every count here is a lower bound on what I actually played. Charts about discovery and popularity are affected most, since a lot of the music I only streamed never shows up.
 - **Time zone.** Timestamps are converted to the `TIMEZONE` setting in `00_ingest.ipynb`. The charts that group by hour or weekday show local time.
 - **Tags are user-generated and attached to artists.** Last.fm has no genre field, so genres come from artist tags. Each tag has a weight from 0 to 100.
