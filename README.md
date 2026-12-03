@@ -46,7 +46,7 @@ From my own scrobbles, so yours will differ, and they mostly cover songs from my
 
 | File | What it does |
 |---|---|
-| `00_ingest.ipynb` | Pulls scrobbles from the Last.fm API (`user.getRecentTracks`), then fetches tags and global stats for every artist (`artist.getTopTags`, `artist.getInfo`), looks up each artist's country of origin on MusicBrainz, and pulls the global top artists chart. Raw artist responses are cached so the pull can resume, and everything is saved as Parquet. Also writes the sample data. |
+| `00_ingest.ipynb` | Pulls scrobbles from the Last.fm API (`user.getRecentTracks`), then fetches tags and global stats for every artist (`artist.getTopTags`, `artist.getInfo`), looks up each artist's country of origin and each album's release year on MusicBrainz, and pulls the global top artists chart. Raw artist responses are cached so the pull can resume, and everything is saved as Parquet. Also writes the sample data. |
 | `01_top_charts.ipynb` | Top artists, albums, songs, and tags for a chosen period (week, month, 3 months, 6 months, year, or all time). |
 | `02_time_patterns.ipynb` | Scrobbles per month, and a weekday-by-hour heatmap. |
 | `03_genres.ipynb` | How the genre mix changes month to month, one panel per top tag. |
@@ -56,6 +56,7 @@ From my own scrobbles, so yours will differ, and they mostly cover songs from my
 | `07_mainstream.ipynb` | How mainstream my listening is: my plays by artist popularity next to the global Last.fm chart, with the two distributions compared (Wasserstein distance and KS statistic) and my typical artist popularity by month. |
 | `08_top_over_time.ipynb` | Running total of plays for my top 10 artists, albums, and songs, one line each, from the first scrobble to the latest. One chart for each. |
 | `09_top_artists_per_genre.ipynb` | The most played artists in each of my top genres, with each artist counted once under its main tag, a function that looks up the top artists for any tag, and each genre's share of all plays as bars and as a pie. |
+| `10_listening_age.ipynb` | My listening age, after the Spotify Wrapped feature: each play is given the age of a listener who was 21 when the album came out, and the median and mode across plays are reported, overall and by year. |
 | `tags.py` | Tag cleaning: the stoplist, aliases, weight cutoff, and tags-per-artist limit. |
 | `viz.py` | Shared dark theme colors and chart helpers. |
 | `profile.json`, `profile.png` | Username and profile picture shown in the corner of each chart. Written by `00_ingest.ipynb`. |
@@ -84,7 +85,7 @@ jupyter lab
    TIMEZONE=America/New_York
    ```
    `TIMEZONE` is optional and defaults to UTC. Set it to your own [IANA time zone name](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) so the hour-of-day and weekday charts use your local time.
-3. Run `00_ingest.ipynb` from top to bottom. The scrobble pull takes a few minutes. The artist step makes two API calls per unique artist, and the country step makes one MusicBrainz request per artist at about a second each, so a large library takes a while. Both are cached and can be re-run after an interruption. Once `scrobbles.parquet` exists, re-running the notebook only requests scrobbles newer than the saved ones, and only looks up artists it hasn't seen; set `FULL_REFRESH = True` in the fetch cell to pull the whole history again. The global chart is pulled once and reused; set `REFRESH_CHART = True` to pull a fresh one.
+3. Run `00_ingest.ipynb` from top to bottom. The scrobble pull takes a few minutes. The artist step makes two API calls per unique artist, the country step makes one MusicBrainz request per artist, and the release year step one per album, at about a second each, so a large library takes a while. All three are cached and can be re-run after an interruption. Once `scrobbles.parquet` exists, re-running the notebook only requests scrobbles newer than the saved ones, and only looks up artists it hasn't seen; set `FULL_REFRESH = True` in the fetch cell to pull the whole history again. The global chart is pulled once and reused; set `REFRESH_CHART = True` to pull a fresh one.
 4. Run the other notebooks. They use your data instead of the sample once `scrobbles.parquet` exists.
 
 ## Notes on the data
@@ -100,8 +101,16 @@ jupyter lab
 - **Country of origin comes from MusicBrainz.** Last.fm has no country field, so each artist is looked up by MBID. Artists without an MBID or without a country on MusicBrainz are left out of the country shares, and the chart subtitle reports how much of the listening that covers. A few wrong matches are corrected by hand in `COUNTRY_OVERRIDES` in `00_ingest.ipynb`. Puerto Rico is counted as the US (`COUNTRY_MERGES`, same notebook). Country outlines are Natural Earth data, downloaded on first run.
 - **Profile picture and username.** `00_ingest.ipynb` saves both from `user.getInfo`, and `viz.py` draws them in the corner of every chart. Delete `profile.json` to leave them off.
 - **Mainstreamness compares against the global chart.** Artist popularity is the global listener count from `artist.getInfo`, today's number and not the count when the track was played. The baseline is the top 10,000 artists on Last.fm weighted by total plays, so it stands for a typical Last.fm scrobble and not a typical listener, and it can't see the smallest artists. The distribution comparison only uses artists above 250k listeners, and the share of plays below that is reported separately. There is no p-value, since plays aren't independent.
+- **Listening age.** Musical taste tends to form in late adolescence and early adulthood, which psychologists call the reminiscence bump. A review in Renwick & Woolhouse (2023) puts the musical bump at roughly 15 to 25, and across 4,824 people in 102 countries the songs they recalled were most often first heard at 16 to 20, whatever their current age. Krumhansl (2017) found people like music from their late teens and early twenties best, and Stephens-Davidowitz (2018), working with Spotify data, put the strongest pull earlier, at songs released when men were 13 to 16 and women 11 to 14. Spotify's own Listening Age assumes 16 to 21. `10_listening_age.ipynb` uses 21 (`PEAK_AGE`), so a play's listening age is `play year - release year + 21`. Lowering it shifts every age down by the same amount.
+- **Release years come from MusicBrainz.** Last.fm has no reliable release dates, so albums are searched on MusicBrainz by artist and title, and the release group's first release date is used. Edition tags like "(Deluxe Edition)" are stripped first so reissues match the original. The year is the album's, so a single or a track from a later reissue gets the album's date. Compilations carry their own date, so they are left out of the listening age by default. Plays with no album, no confident match, or a release year after the play are also left out, and the notebook reports how much that covers. Wrong matches can be fixed in `YEAR_OVERRIDES` in `00_ingest.ipynb`.
 - **Partial months.** The first and current months are partial, and the monthly charts show them as they are. The discovery chart leaves out the first month, since every artist is new then.
 
 ## Planned
 
 Listening sessions and a TensorFlow model for predicting what plays next.
+
+## Sources
+
+- Krumhansl, C. L. (2017). Listening niches across a century of popular music. *Frontiers in Psychology*, 8, 431. https://doi.org/10.3389/fpsyg.2017.00431
+- Renwick, J., & Woolhouse, M. H. (2023). Reminiscence bump invariance with respect to genre, age, and country. *Psychology of Music*, 51(4), 1349–1365. https://doi.org/10.1177/03057356221141735
+- Stephens-Davidowitz, S. (2018, February 10). Opinion, Sunday Review. *The New York Times*. https://www.nytimes.com/2018/02/10/opinion/sunday/favorite-songs.html
