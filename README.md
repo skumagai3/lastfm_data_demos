@@ -28,8 +28,6 @@ One of my favorite ways to find new music is to pick a random number between 1 a
 
 ![Top artists by country](figures/top_artists_by_country.png)
 
-![Listening by weekday and hour](figures/listening_heatmap.png)
-
 ![Popularity tiers](figures/popularity_tiers.png)
 
 ![Popularity distributions](figures/popularity_distributions.png)
@@ -39,6 +37,8 @@ One of my favorite ways to find new music is to pick a random number between 1 a
 ![Top 10 albums over time](figures/top_albums_over_time.png)
 
 ![Top 10 songs over time](figures/top_songs_over_time.png)
+
+![2026 Wrapped](figures/wrapped_2026.png)
 
 ## What I found
 
